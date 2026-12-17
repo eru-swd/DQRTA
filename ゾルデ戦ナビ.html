@@ -1,0 +1,478 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ゾルデ戦ナビ</title>
+<style>
+:root{--bg:#f6f5f2;--card:#fff;--ink:#1d1d1f;--mut:#6b6b70;--line:#e2e0da;--acc:#5b3fa8;--good:#1f7a4d;--bad:#b3261e;--warn:#a86400}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.6 "Hiragino Sans","Noto Sans JP",system-ui,sans-serif}
+header{padding:20px 20px 8px;max-width:1080px;margin:auto}
+h1{font-size:22px;margin:0 0 4px}
+.sub{color:var(--mut);font-size:13px}
+main{max-width:1080px;margin:auto;padding:8px 20px 40px;display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:16px}
+@media(max-width:820px){main{grid-template-columns:1fr}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 16px}
+.card h2{font-size:15px;margin:0 0 10px;display:flex;align-items:center;gap:8px}
+.card h2 .tag{font-size:11px;font-weight:600;color:#fff;background:var(--acc);border-radius:6px;padding:1px 7px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px 12px}
+label{display:flex;flex-direction:column;font-size:12px;color:var(--mut);gap:3px}
+input,select{font:inherit;font-size:15px;color:var(--ink);padding:6px 8px;border:1px solid var(--line);border-radius:8px;background:#fff;width:100%}
+input:focus,select:focus{outline:2px solid #cbbcf0;border-color:var(--acc)}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.chk{flex-direction:row;align-items:center;gap:6px;color:var(--ink);font-size:14px}
+.chk input{width:auto}
+button{font:inherit;border:0;border-radius:10px;padding:10px 18px;background:var(--acc);color:#fff;font-weight:700;cursor:pointer}
+button.sec{background:#ece9f5;color:var(--acc)}
+button:disabled{opacity:.5;cursor:default}
+.left>.card+.card{margin-top:12px}
+.best{font-size:28px;font-weight:800;margin:4px 0}
+.best small{font-size:14px;font-weight:600;color:var(--mut);margin-left:8px}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{padding:7px 6px;border-bottom:1px solid var(--line);text-align:right;font-variant-numeric:tabular-nums}
+th:first-child,td:first-child{text-align:left}
+th{font-size:12px;color:var(--mut);font-weight:600}
+tr.top td{background:#f1edfb;font-weight:700}
+.bar{height:6px;background:#ece9f5;border-radius:3px;overflow:hidden;margin-top:3px}
+.bar i{display:block;height:100%;background:var(--acc)}
+.note{font-size:12px;color:var(--mut)}
+.rule{border-left:4px solid var(--acc);padding:6px 10px;background:#faf9fd;border-radius:0 8px 8px 0;margin:8px 0;font-size:14px}
+.warn{color:var(--bad);font-weight:700}
+.pill{display:inline-block;font-size:12px;border:1px solid var(--line);border-radius:99px;padding:1px 8px;margin:2px 4px 2px 0;background:#fff}
+details{margin-top:12px}
+summary{cursor:pointer;color:var(--acc);font-weight:600;font-size:13px}
+ul{margin:6px 0;padding-left:20px}
+.rot{display:flex;flex-wrap:wrap;gap:4px;margin-top:6px}
+.rot span{font-size:12px;padding:2px 7px;border-radius:6px;background:#f1f0ec;color:var(--mut)}
+.rot span.on{background:var(--acc);color:#fff}
+.dmgcard{grid-column:1/-1}
+.dmgcard .dmgwrap{max-width:760px}
+.dmgcard .tiles{max-width:760px}
+.tiles{display:flex;gap:10px;margin-bottom:12px}
+.tile{flex:1;border:1px solid var(--line);border-radius:10px;padding:8px 12px;background:#faf9fd}
+.tile span{display:block;font-size:12px;color:var(--mut)}
+.tile b{font-size:24px;font-variant-numeric:tabular-nums}
+.dmgwrap{overflow-x:auto}
+table.dmg{font-size:15px}
+table.dmg th,table.dmg td{text-align:center;padding:8px 6px;white-space:nowrap}
+table.dmg td:first-child,table.dmg th:first-child{text-align:left;font-weight:700}
+table.dmg thead th{background:#f1edfb;color:var(--acc);border-bottom:1px solid #ddd5f3}
+table.dmg thead tr:first-child th{font-size:13px}
+table.dmg tbody tr:nth-child(odd) td{background:#fbfaf7}
+table.dmg td:nth-child(2n+1):not(:first-child){color:var(--bad)}
+table.dmg th:nth-child(2n+1){border-left:0}
+table.dmg td:nth-child(2),table.dmg td:nth-child(4),table.dmg td:nth-child(6),table.dmg thead tr:first-child th:not(:first-child),table.dmg thead tr:nth-child(2) th:nth-child(odd){border-left:2px solid #ddd5f3}
+</style>
+</head>
+<body>
+<header>
+<h1>ゾルデ戦ナビ</h1>
+<div class="sub">主人公の手番で今の状況を入れると、行動ごとに残りの戦闘を数千回シミュレーションして、勝率が一番高い行動を出します。</div>
+</header>
+<main>
+<div class="left">
+<section class="card">
+<h2><span class="tag">主</span>主人公</h2>
+<div class="grid">
+<label>HP（最大174）<input id="hhp" type="number" min="1" max="174" value="174"></label>
+<label>MP（最大83）<input id="hmp" type="number" min="0" max="83" value="83"></label>
+<label>ばんのうぐすり残り<input id="pots" type="number" min="0" max="99" value="10"></label>
+<label>けんじゃのせいすい残り<select id="seisui"><option>2</option><option>1</option><option>0</option></select></label>
+<label>守備力の段階<select id="hdef">
+<option value="0">なし</option><option value="1">スクルト（+1）</option><option value="2">スクルト×2（+2）</option><option value="-1">ルカナン（−1）</option><option value="-2">ルカナン×2（−2）</option></select></label>
+</div>
+</section>
+
+<section class="card">
+<h2><span class="tag">ゾ</span>屍騎軍王ゾルデ</h2>
+<div class="grid">
+<label>HP（最大2040）<input id="zhp" type="number" min="1" max="2040" value="2040"></label>
+<label>このターンの行動回数<select id="zcnt"><option value="2">2回</option><option value="1">1回</option></select></label>
+<label>次の行動（行動パターン）<select id="zrot"></select></label>
+<label class="chk"><input id="zbk" type="checkbox">バイキルト中</label>
+<label class="chk"><input id="zzone" type="checkbox">ゾーン中</label>
+<label class="chk"><input id="zfiz" type="checkbox">ドルクマ不発</label>
+<label class="chk"><input id="zact" type="checkbox">このターン行動済み</label>
+</div>
+<div class="rot" id="rotview"></div>
+</section>
+
+<section class="card">
+<h2><span class="tag">影</span>屍騎軍王ゾルデ・影</h2>
+<div class="row" style="margin-bottom:8px"><label class="chk"><input id="sal" type="checkbox">影がいる</label></div>
+<div class="grid" id="sbox">
+<label>HP（最大280）<input id="shp" type="number" min="1" max="280" value="280"></label>
+<label>影の次の行動<select id="skb"><option value="0">① こうげき</option><option value="1">② ルカナン／バイキルト</option><option value="2">③ ふりおろし／なぎ払い</option></select></label>
+<label class="chk"><input id="sbk" type="checkbox">影がバイキルト中</label>
+<label class="chk"><input id="sact" type="checkbox" checked>影がこのターン行動済み</label>
+<label class="chk"><input id="szone" type="checkbox">影がゾーン中</label>
+</div>
+</section>
+
+<div class="row" style="margin-top:12px">
+<button id="go">最適な行動を計算</button>
+<button id="next" class="sec">次のターンへ</button>
+<label class="chk" style="font-size:13px;color:var(--mut)">試行回数<select id="nsim" style="width:auto"><option value="1500">速い（1500）</option><option value="4000" selected>標準（4000）</option><option value="10000">精密（10000）</option></select></label>
+</div>
+</div>
+
+<div class="right">
+<section class="card" id="out">
+<h2>おすすめ</h2>
+<div class="note">左に状況を入れて「最適な行動を計算」を押してください。</div>
+</section>
+<section class="card" style="margin-top:12px">
+<h2>前提</h2>
+<ul class="note">
+<li>主人公：HP174 MP83 守備力139（Lv22、ゾンビキラー・まほうの盾・しっぷうのバンダナ・シルバーメイル・あくまのしっぽ・いやしのうでわ）。ギガスラッシュ 105〜165（MP16）。ばんのうぐすり 105±15。いやしのうでわで毎ターンHP+10。</li>
+<li>このターンにゾルデと影がもう動いたかはチェックで指定する。ふつうは主人公がゾルデより先（99.6%）、影は主人公より先に動く。行動済みでなければ、主人公の行動のあとに動く。</li>
+<li>ゾルデ：HP2040 攻161、2回行動と1回行動を交互、行動パターン1〜10の順番固定。影：HP280 攻161 早150。</li>
+<li>単体攻撃は主人公とグレイグに半々。ドルクマは必ず主人公。におうだち中は主人公への攻撃を全部グレイグが受ける（ルカナンは防げない）。</li>
+<li>連携：2体ともゾーンでその場で使う。冥界のいちげき（防御なし約140）かクロスドルクマを半々。</li>
+<li>ゾルデのゾーンは3回目のドルクマの後、まれに6回目の後（20%）。</li>
+<li>ゾルデのMPは50、ドルクマはMP9。5回唱えるとMPが足りなくなり、6回目は1回だけ唱えて不発、それ以降はドルクマの番が来ても何もしない（行動をスキップ）。これまでのドルクマ回数は入力せず、ゾルデのHPと行動パターンの位置から推定する（ゾーンのタイミング・残りMPの計算に使う）。</li>
+<li>グレイグ：ベホイミ：210/256(82.0%)／まほうのせいすい：30/256(11.7%)／こうげき：10/256(3.9%)／スクルト：4/256(1.6%)／におうだち：2/256(0.8%)</li>
+<li>「次のターンへ」は、ゾルデの行動パターンをこのターンの回数ぶん進め、行動回数（2回⇔1回）を切り替え、影の次の行動を1つ進め、行動済みチェックを戻す。パープルシャドウを通過して影がいなければ「影がいる」にする（HP280）。HP・MP・バイキルト・ゾーンなどは手で直す。</li>
+<li>このあとの主人公は、シミュレーションで一番成績の良かった作戦で動く想定（下の「作戦」）。</li>
+</ul>
+<details><summary>作戦（2手目以降の動き）</summary>
+<ul class="note">
+<li>ギガスラッシュの最低値でゾルデを倒せるならギガスラッシュ。</li>
+<li>ゾルデがゾーン中で、影がいるか次がパープルシャドウなら防御。</li>
+<li>次の手番までの最大被ダメ（単体攻撃は全部主人公に来る想定）に耐えられるならギガスラッシュ（MP不足ならけんじゃのせいすい）。耐えられずHP半分以下なら ばんのうぐすり、半分超なら防御。</li>
+</ul></details>
+</section>
+</div>
+<section class="card dmgcard">
+<h2>ダメージの目安（主人公が受ける）</h2>
+
+<div class="dmgwrap"><table class="dmg">
+<thead>
+<tr><th rowspan="2"></th><th colspan="2">守備 そのまま</th><th colspan="2">スクルト1</th><th colspan="2">ルカナン1</th></tr>
+<tr><th>通常</th><th>バイキ</th><th>通常</th><th>バイキ</th><th>通常</th><th>バイキ</th></tr>
+</thead><tbody>
+<tr><td>振り下ろし</td><td>50～58</td><td>96～110</td><td>31～37</td><td>76～88</td><td>70～80</td><td>116～132</td></tr>
+<tr><td>こうげき</td><td>42～48</td><td>80～92</td><td>26～30</td><td>63～73</td><td>59～67</td><td>96～110</td></tr>
+<tr><td>なぎ払い</td><td>33～39</td><td>63～73</td><td>20～24</td><td>50～58</td><td>46～54</td><td>76～88</td></tr>
+<tr><td>冥界のいちげき</td><td>136～158</td><td>191～234</td><td>84～98</td><td>138～174</td><td>189～217</td><td>243～294</td></tr>
+<tr><td>ドルクマ</td><td>52～61</td><td colspan="5"></td></tr>
+<tr><td>クロスドルクマ</td><td>82～100</td><td colspan="5"></td></tr>
+</tbody></table></div>
+<div class="note">ぼうぎょ中はどれも半分。</div>
+</section>
+</main>
+
+<script>
+"use strict";
+// ---------------- 乱数 ----------------
+let seed = 12345;
+function rnd(){ seed ^= seed << 13; seed >>>= 0; seed ^= seed >>> 17; seed ^= seed << 5; seed >>>= 0; return seed / 4294967296; }
+const ri = (a,b) => a + Math.floor(rnd()*(b-a+1));
+const uni = (a,b) => a + rnd()*(b-a);
+const choice = a => a[Math.floor(rnd()*a.length)];
+
+const SLIDE_ATK = {"-2":.5,"-1":.75,"0":1,"1":1.25,"2":1.5};
+const SLIDE_DEF = {"-2":.25,"-1":.5,"0":1,"1":1.5,"2":2};
+const ROT = ['BG','FURI','ATK','NAGI','DOLK','ORB','FURI','ATK','NAGI','DOLK'];
+const ROTN = ['ソードガード','振り下ろし','通常攻撃','なぎ払い','ドルクマ','パープルシャドウ','振り下ろし','通常攻撃','なぎ払い','ドルクマ'];
+const GIGA=90, GIGA_R=20, GIGA_MUL=1.5;
+// ゾルデのHP（200刻み）ごとの「これまでのドルクマ回数」の分布（作戦どおりに戦ったシミュレーション2万回から）
+const DOLK_TABLE = [[0.0, 0.0, 0.0, 0.0, 0.301, 0.482, 0.217, 0.0], [0.0, 0.0, 0.0, 0.007, 0.6, 0.31, 0.083, 0.0], [0.0, 0.0, 0.001, 0.199, 0.678, 0.102, 0.02, 0.0], [0.0, 0.0, 0.09, 0.574, 0.311, 0.022, 0.003, 0.0], [0.0, 0.0, 0.48, 0.412, 0.103, 0.004, 0.0, 0.0], [0.0, 0.126, 0.712, 0.131, 0.031, 0.001, 0.0, 0.0], [0.0, 0.707, 0.252, 0.035, 0.005, 0.0, 0.0, 0.0], [0.001, 0.954, 0.041, 0.003, 0.0, 0.0, 0.0, 0.0], [0.647, 0.351, 0.002, 0.0, 0.0, 0.0, 0.0, 0.0], [0.999, 0.001, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0], [1.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]];
+// 回数の偶奇は行動パターンの位置で決まる（6〜10番が次なら奇数回、1〜5番なら偶数回）。不発チェックありなら6回目以降。
+function sampleDolk(inp){
+  const row=DOLK_TABLE[Math.min(10,Math.floor(inp.zhp/200))];
+  const odd=inp.zrot>=5;
+  let w=row.map((p,d)=>((d%2===1)===odd&&(inp.zfiz?d>=6:d<=5))?p:0);
+  let tot=w.reduce((a,b)=>a+b,0);
+  if(tot<=0){ if(inp.zfiz) return odd?7:6; w=[0,1,2,3,4,5].map(d=>(d%2===1)===odd?1:0).concat([0,0]); tot=w.reduce((a,b)=>a+b,0); }
+  let r=rnd()*tot; for(let d=0;d<w.length;d++){ r-=w[d]; if(r<0) return d; }
+  return 0;
+}
+const ACTN = {giga:'ギガスラッシュ', pot:'ばんのうぐすり', guard:'ぼうぎょ', seisui:'けんじゃのせいすい'};
+
+function rr(base){ const w=Math.floor(base/16+1), b=Math.floor(base); return Math.max(0, ri(b-w,b+w)); }
+function rmax(base){ return Math.max(0, Math.floor(base)+Math.floor(base/16+1)); }
+
+function atkv(u){ return u.atk * SLIDE_ATK[u.atk_st]; }
+function defv(u){ return u.df * SLIDE_DEF[u.def_st]; }
+
+// ---------------- 戦闘 ----------------
+function makeState(inp){
+  const H={name:'H',side:'P',mhp:174,hp:inp.hhp,mmp:83,mp:inp.hmp,atk:120,df:139,hate:40,tate:.06,kaihi:.01,yami:.72,def_st:inp.hdef,def_t:inp.hdef?ri(2,6):0,atk_st:0,atk_t:0,guard:false,alive:true};
+  const G={name:'G',side:'P',mhp:360,hp:360,atk:219,df:143,hate:40,tate:0,kaihi:0,yami:1,def_st:inp.hdef>0?inp.hdef:0,def_t:inp.hdef>0?ri(2,6):0,atk_st:0,atk_t:0,guard:false,alive:true};
+  const Z={name:'Z',side:'M',mhp:2040,hp:inp.zhp,atk:161,df:204,rot:inp.zrot,atk_st:inp.zbk,atk_t:inp.zbk?ri(2,6):0,bguard:(inp.zrot>=1&&inp.zrot<=5)?6-inp.zrot:0,zone:inp.zzone?ri(2,4):0,alive:true,bg0:.03,def_st:0};
+  const S={name:'S',side:'M',mhp:280,hp:inp.sal?inp.shp:0,atk:161,df:153,kb:inp.skb,atk_st:inp.sal?inp.sbk:0,atk_t:inp.sbk?ri(2,6):0,zone:(inp.sal&&inp.szone)?ri(2,4):0,zp:inp.sal?ri(60,90):0,alive:inp.sal,bg0:0,def_st:0};
+  const dolk=sampleDolk(inp);
+  const fiz=dolk>=6;
+  return {zmp:fiz?0:Math.max(0,50-9*dolk),fizzled:fiz,H,G,Z,S,turn:inp.zcnt===2?1:2,seisui:inp.seisui,pots:inp.pots,potion:0,dolk:dolk,zone_next:false,nio:false,renkei:0};
+}
+
+function party(s){ return [s.H,s.G].filter(u=>u.alive); }
+function foes(s){ return [s.Z,s.S].filter(u=>u.alive); }
+function zcount(t){ return t%2===1?2:1; }
+
+function hurt(s,t,d){
+  if(d<=0||!t.alive) return;
+  if(t===s.G) return;                       // グレイグはHPが減らない
+  t.hp-=d;
+  if(t===s.S && d>=t.mhp*.01) t.zp+=5;
+  if(t.hp<=0){ t.hp=0; t.alive=false; t.zone=0; }
+}
+function phys(s,a,t,mul){
+  if(s.nio && t===s.H) t=s.G;
+  if(rnd()<t.kaihi||rnd()<t.tate) return [t,0];
+  let d=rr(Math.max(0,atkv(a)/2-defv(t)/4)*mul);
+  if(t.guard) d=Math.floor(d/2);
+  return [t,d];
+}
+function heal(s){ if(s.pots<=0) return; s.pots--; s.potion++; s.H.hp=Math.min(s.H.mhp,s.H.hp+105+ri(-15,15)); }
+function kenja(s){ s.seisui--; s.H.mp=Math.min(s.H.mmp,s.H.mp+95+ri(-5,5)); }
+function giga(s){
+  s.H.mp-=16;
+  for(const t of foes(s)) hurt(s,t,Math.floor((GIGA+ri(-GIGA_R,GIGA_R))*GIGA_MUL));
+}
+
+function zpeek(s,n){
+  const out=[]; let r=s.Z.rot, bg=s.Z.bguard;
+  while(out.length<n){ out.push(ROT[r]); r=(r+1)%10; }
+  return out;
+}
+function maxToHero(s,act,actor){
+  const dfv=defv(s.H);
+  const ph=m=>rmax(Math.max(0,atkv(actor)/2-dfv/4)*m);
+  if(act==='ATK') return ph(1);
+  if(act==='FURI') return ph(1.2);
+  if(act==='NAGI') return ph(.8);
+  if(act==='DOLK'){ if(s.zmp<9) return 0; return Math.floor(85*s.H.yami); }
+  if(act==='RENKEI') return rmax(Math.max(0,atkv(s.Z)/2-dfv/4)*1.44)+rmax(Math.max(0,atkv(s.S)/2-dfv/4)*1.8);
+  return 0;
+}
+function danger(s,remaining,killShadow){
+  let tot=0;
+  const nz=remaining.filter(a=>a===s.Z).length;
+  if(s.Z.alive&&s.S.alive&&s.Z.zone>0&&s.S.zone>0&&!killShadow) tot+=maxToHero(s,'RENKEI');
+  for(const a of zpeek(s,nz)) tot+=maxToHero(s,a,s.Z);
+  if(s.S.alive&&!killShadow){
+    const n=1+remaining.filter(a=>a===s.S).length;
+    for(let i=0;i<n;i++){
+      const opts=[['ATK','ATK'],['BAIKI','RUKA'],['NAGI','FURI']][(s.S.kb+i)%3];
+      tot+=Math.max(...opts.map(o=>maxToHero(s,o,s.S)));
+    }
+  }
+  return tot;
+}
+// 作戦（2手目以降）
+function policy(s,remaining){
+  const H=s.H;
+  const nz=remaining.filter(a=>a===s.Z).length;
+  const nxt=zpeek(s,Math.max(1,nz));
+  const renkeiSoon=s.Z.alive&&s.Z.zone>0&&(s.S.alive||nxt.includes('ORB'));
+  if(renkeiSoon) return 'guard';
+  const gmin=Math.floor((GIGA-GIGA_R)*GIGA_MUL);
+  const can=H.mp>=16;
+  if(can&&s.Z.hp<=gmin) return 'giga';
+  const killSh=can&&s.S.alive&&s.S.hp<=gmin;
+  if(danger(s,remaining,killSh)<H.hp){
+    if(can) return 'giga';
+    if(s.seisui>0) return 'seisui';
+    return 'attack';
+  }
+  return (H.hp<=H.mhp/2&&s.pots>0)?'pot':'guard';
+}
+function doHero(s,act){
+  const H=s.H; H.guard=false;
+  if(act==='giga'){ if(H.mp>=16) giga(s); else act='attack'; }
+  if(act==='pot') heal(s);
+  else if(act==='guard') H.guard=true;
+  else if(act==='seisui'){ if(s.seisui>0) kenja(s); }
+  else if(act==='attack'){ const t=choice(foes(s)); if(rnd()<t.bg0+(t.bguard>0?.33:0)) return; const [tt,d]=phys(s,H,t,1.2); hurt(s,tt,d); }
+}
+function grayg(s){
+  const H=s.H, p=party(s);
+  const W=[210,29,10,4,2,1];
+  for(let k=0;k<50;k++){
+    let r=rnd()*256, slot=0; while(r>=W[slot]){ r-=W[slot]; slot++; }
+    if(slot===0){ if(H.hp<=H.mhp/2){ H.hp=Math.min(H.mhp,H.hp+85+ri(-10,10)); return; } }
+    else if(slot===1||slot===5){ if(H.mp<=H.mmp*(slot===1?.3:.5)){ H.mp=Math.min(H.mmp,H.mp+33+ri(-3,3)); return; } }
+    else if(slot===3){ if(H.def_st<=0){ for(const u of p){ if(u.def_st<2) u.def_st++; u.def_t=ri(5,7);} return; } }
+    else if(slot===4){ s.nio=true; return; }
+    else { const t=choice(foes(s)); if(rnd()<t.bg0+(t.bguard>0?.33:0)) return; const [tt,d]=phys(s,s.G,t,1); hurt(s,tt,d); return; }
+  }
+}
+function renkei(s){
+  if(rnd()<.5){
+    for(const [a,m] of [[s.Z,1.44],[s.S,1.8]]) for(const t of party(s)){ if(s.nio&&t===s.H) continue; const [tt,d]=phys(s,a,t,m); hurt(s,tt,d); }
+  } else {
+    for(let i=0;i<2;i++){ let d=Math.floor((64+ri(-6,6))*s.H.yami); if(s.H.guard) d=Math.floor(d/2); if(s.nio) continue; hurt(s,s.H,d); }
+  }
+  s.Z.zone=0; s.S.zone=0; s.renkei++;
+}
+function monsterAttack(s,a,act){
+  if(act==='DOLK'){ if(s.nio) return; let d=Math.floor((79+ri(-6,6))*s.H.yami); if(s.H.guard) d=Math.floor(d/2); hurt(s,s.H,d); return; }
+  if(act==='NAGI'){ for(const t of party(s)){ const [tt,d]=phys(s,a,t,.8); hurt(s,tt,d); } return; }
+  const t=choice(party(s)); const [tt,d]=phys(s,a,t,act==='FURI'?1.2:1); hurt(s,tt,d);
+}
+function zolde(s){
+  const Z=s.Z;
+  if(Z.bguard>0) Z.bguard--;
+  if(Z.zone>0&&s.S.alive&&s.S.zone>0){ renkei(s); return; }
+  let a=ROT[Z.rot]; Z.rot=(Z.rot+1)%10;
+  if(a==='BG'){ Z.bguard=5; if(Z.zone>0) Z.zone--; return; }
+  if(a==='ORB'){ if(s.S.alive) a='ATK'; else { const S=s.S; S.alive=true; S.hp=S.mhp; S.zp=ri(60,90); S.zone=0; S.atk_st=0; S.kb=0; if(Z.zone>0) Z.zone--; return; } }
+  if(a==='DOLK'){
+    if(s.zmp>=9) s.zmp-=9;
+    else if(!s.fizzled){ s.fizzled=true; if(Z.zone>0) Z.zone--; s.dolk++; if(s.dolk===3||(s.dolk===6&&rnd()<.2)) s.zone_next=true; return; }
+    else { if(Z.zone>0) Z.zone--; return; }   // 唱えられないときは行動をスキップ
+  }
+  monsterAttack(s,Z,a); if(Z.zone>0) Z.zone--;
+  if(a==='DOLK'){ s.dolk++; if(s.dolk===3||(s.dolk===6&&rnd()<.2)) s.zone_next=true; }
+}
+function shadow(s){
+  const S=s.S;
+  if(S.zone>0&&s.Z.alive&&s.Z.zone>0){ renkei(s); return; }
+  let a=choice([['ATK','ATK'],['BAIKI','RUKA'],['NAGI','FURI']][S.kb]); S.kb=(S.kb+1)%3;
+  if(a==='BAIKI'){ const f=foes(s); const t=f.reduce((x,y)=>(y.hp/y.mhp>x.hp/x.mhp||(y.hp/y.mhp===x.hp/x.mhp&&rnd()<.5))?y:x); if(t.atk_st>=2) a='ATK'; else { t.atk_st=2; t.atk_t=ri(5,7); if(S.zone>0) S.zone--; return; } }
+  if(a==='RUKA'){ for(const u of party(s)) if(u.def_st>-2&&rnd()<.75){ u.def_st--; u.def_t=ri(5,7);} if(S.zone>0) S.zone--; return; }
+  monsterAttack(s,S,a); if(S.zone>0) S.zone--;
+}
+function turnStart(s){
+  if(s.zone_next&&s.Z.alive&&s.Z.zone===0) s.Z.zone=ri(3,5);
+  s.zone_next=false;
+  const S=s.S;
+  if(S.alive){ S.zp+=10; if(s.Z.zone>0) S.zp+=20; if(S.zone===0&&rnd()<Math.min(100,S.zp)/100){ S.zone=ri(3,5); S.zp=0; } }
+  for(const u of [s.H,s.G,s.Z,s.S]){
+    if(u.atk_t>0&&--u.atk_t===0) u.atk_st=0;
+    if(u.def_t>0&&--u.def_t===0) u.def_st=0;
+    if(u!==s.H) u.guard=false;
+  }
+  s.nio=false;
+}
+function orderTurn(s){
+  const acts=[];
+  if(s.H.alive) acts.push([s.H,s.H.mhp&&94*uni(.5,1)]);
+  acts.push([s.G,51*uni(.5,1)]);
+  if(s.Z.alive) for(let i=0;i<zcount(s.turn);i++) acts.push([s.Z,50*uni(.5,1)]);
+  if(s.S.alive) acts.push([s.S,150*uni(.5,1)]);
+  acts.sort((a,b)=>b[1]-a[1]);
+  return acts.map(a=>a[0]);
+}
+function runActs(s,list,heroFirstAct){
+  for(let i=0;i<list.length;i++){
+    const u=list[i];
+    if(!u.alive&&u!==s.G) continue;
+    if(u===s.H){
+      const rem=list.slice(i+1).filter(x=>x.side==='M'&&x.alive);
+      const act=heroFirstAct||policy(s,rem); heroFirstAct=null;
+      doHero(s,act);
+    } else if(u===s.G) grayg(s);
+    else if(u===s.Z) zolde(s);
+    else if(u===s.S) shadow(s);
+    if(!s.H.alive) return 0;
+    if(!s.Z.alive) return 1;
+  }
+  return -1;
+}
+function simulate(inp,firstAct){
+  const s=makeState(inp);
+  // このターン：主人公が最初（影は行動済み）。残りはグレイグ＋ゾルデ（順番はランダム）
+  const rest=[[s.G,51*uni(.5,1)]];
+  if(!inp.zact) for(let i=0;i<zcount(s.turn);i++) rest.push([s.Z,50*uni(.5,1)]);
+  if(s.S.alive&&!inp.sact) rest.push([s.S,150*uni(.5,1)]);
+  rest.sort((a,b)=>b[1]-a[1]);
+  let r=runActs(s,[s.H,...rest.map(a=>a[0])],firstAct);
+  if(r>=0) return [r,s];
+  s.H.hp=Math.min(s.H.mhp,s.H.hp+10);
+  for(let k=0;k<60;k++){
+    s.turn++; turnStart(s);
+    r=runActs(s,orderTurn(s),null);
+    if(r>=0) return [r,s];
+    if(s.H.alive) s.H.hp=Math.min(s.H.mhp,s.H.hp+10);
+  }
+  return [0,s];
+}
+
+// ---------------- 画面 ----------------
+const $=id=>document.getElementById(id);
+const zrot=$('zrot');
+ROTN.forEach((n,i)=>{ const o=document.createElement('option'); o.value=i; o.textContent=(i+1)+'. '+n; zrot.appendChild(o); });
+function drawRot(){
+  const v=+zrot.value; $('rotview').innerHTML=ROTN.map((n,i)=>`<span class="${i===v?'on':''}">${i+1}.${n}</span>`).join('');
+}
+zrot.addEventListener('change',drawRot); drawRot();
+function syncShadow(){ $('sbox').style.opacity=$('sal').checked?1:.4; for(const el of $('sbox').querySelectorAll('input,select')) el.disabled=!$('sal').checked; }
+$('sal').addEventListener('change',syncShadow); syncShadow();
+
+function readInput(){
+  const n=id=>+$(id).value;
+  const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+  return {zcnt:n('zcnt'),hhp:clamp(n('hhp'),1,174),hmp:clamp(n('hmp'),0,83),seisui:n('seisui'),pots:clamp(n('pots'),0,99),hdef:n('hdef'),
+    zhp:clamp(n('zhp'),1,2040),zrot:n('zrot'),zbk:$('zbk').checked?2:0,zfiz:$('zfiz').checked,zact:$('zact').checked,sact:$('sact').checked,zzone:$('zzone').checked,
+    sal:$('sal').checked,shp:clamp(n('shp'),1,280),skb:n('skb'),sbk:$('sbk').checked?2:0,szone:$('szone').checked};
+}
+
+function analyze(){
+  const inp=readInput(), N=+$('nsim').value;
+  const acts=['giga','guard']; if(inp.pots>0) acts.splice(1,0,'pot');
+  if(inp.seisui>0&&inp.hmp<83) acts.push('seisui');
+  if(inp.hmp<16) acts.splice(acts.indexOf('giga'),1);
+  seed=(Date.now()&0x7fffffff)|1;
+  const res=acts.map(a=>{
+    let w=0,pot=0,turns=0;
+    for(let i=0;i<N;i++){ const [r,s]=simulate(inp,a); if(r===1){ w++; pot+=s.potion+(a==='pot'?0:0); turns+=s.turn; } }
+    return {a,win:w/N,pot:w?pot/w:0,turns:w?turns/w:0};
+  });
+  res.sort((x,y)=>y.win-x.win);
+  // ルール上の推奨と危険度
+  const s0=makeState(inp);
+  const rem=[]; if(!inp.zact){ rem.push(s0.Z); if(inp.zcnt===2) rem.push(s0.Z); }
+  if(inp.sal&&!inp.sact) rem.push(s0.S);
+  const rule=policy(s0,rem);
+  const gmin=Math.floor((GIGA-GIGA_R)*GIGA_MUL);
+  const dz=danger(s0,rem,s0.H.mp>=16&&s0.S.alive&&s0.S.hp<=gmin);
+  const nxt=inp.zact?[]:zpeek(s0,inp.zcnt).map((a,i)=>ROTN[(inp.zrot+i)%10]);
+  const se=Math.sqrt(res[0].win*(1-res[0].win)/N)*100;
+  const best=res[0], second=res[1];
+  const close=second&&(best.win-second.win)*100<2*se*1.4;
+  // 回答を一つに決める：シミュレーション1位がルールの判断と同じならそれ。違う場合、差が誤差の範囲ならルールの判断、はっきり差があればシミュレーション1位。
+  const ruleRes=res.find(r=>r.a===rule);
+  let pick=best, why='';
+  if(ruleRes&&ruleRes!==best){
+    const diff=(best.win-ruleRes.win)*100;
+    if(diff<2*se*1.4){ pick=ruleRes; why=`シミュレーションでは「${ACTN[best.a]}」がわずかに上（+${diff.toFixed(1)}pt）ですが誤差の範囲なので、作戦ルールの判断を採用しました。`; }
+    else why=`作戦ルールでは「${ACTN[rule]}」ですが、シミュレーションで${diff.toFixed(1)}pt上回ったのでこちらを採用しました。`;
+  } else if(ruleRes) why='シミュレーション1位と作戦ルールの判断が一致しています。';
+  else why=`作戦ルールの判断（${ACTN[rule]||'こうげき'}）はこの場面では選べないため、シミュレーション1位を採用しました。`;
+  const warn=[];
+  if(inp.zzone&&(inp.sal||nxt.includes('パープルシャドウ'))) warn.push('ゾルデがゾーン中：連携技（冥界のいちげき 防御なし約140、防御で約70）が来ます。');
+  if(inp.sal&&inp.szone&&!inp.zzone) warn.push('影がゾーン中：ゾルデがゾーンに入るとその場で連携技が来ます。');
+  if(inp.zfiz&&nxt.includes('ドルクマ')) warn.push('ドルクマ不発後なので、ドルクマの番は何もしてきません（スキップ）。');
+  let html=`<h2>おすすめ</h2><div class="best">${ACTN[pick.a]}<small>勝率 ${(pick.win*100).toFixed(1)}%</small></div>`;
+  if(warn.length) html+=warn.map(w=>`<div class="note warn">⚠ ${w}</div>`).join('');
+  html+=`<details><summary>ほかの行動の勝率と判断の材料</summary><div class="note" style="margin:6px 0">${why}</div>`;
+  html+=`<table><thead><tr><th>行動</th><th>勝率</th><th>平均ターン</th><th>この後の薬</th></tr></thead><tbody>`;
+  for(const r of res) html+=`<tr class="${r===pick?'top':''}"><td>${ACTN[r.a]}<div class="bar"><i style="width:${(r.win*100).toFixed(1)}%"></i></div></td><td>${(r.win*100).toFixed(1)}%</td><td>${r.turns?r.turns.toFixed(1):'－'}</td><td>${r.pot.toFixed(1)}個</td></tr>`;
+  html+=`</tbody></table><div class="note">各${N}回、誤差は±${se.toFixed(1)}pt程度。「この後の薬」は勝った戦闘で使ったばんのうぐすりの平均（この行動が薬なら1個を含む）。</div>`;
+  html+=`<div class="rule">作戦ルールでの判断：<b>${ACTN[rule]||'こうげき'}</b><br><span class="note">このターンのゾルデの行動：${inp.zact?'行動済み':nxt.join('→')+'（'+inp.zcnt+'回）'}／次の手番までの最大被ダメ（最悪の場合）：<b class="${dz>=inp.hhp?'warn':''}">${dz}</b>（HP ${inp.hhp}）</span></div>`;
+  html+=`</details>`;
+  $('out').innerHTML=html;
+}
+
+// 次のターンへ：行動パターン・行動回数・影の手順を進め、行動済みチェックを戻す（HP・MPなどは手で直す）
+$('next').addEventListener('click',()=>{
+  const cnt=+$('zcnt').value, acted=$('zact').checked;
+  let r=+zrot.value;
+  const passed=[];
+  for(let i=0;i<cnt;i++){ passed.push(ROT[r]); r=(r+1)%10; }
+  zrot.value=r; drawRot();
+  $('zcnt').value=cnt===2?'1':'2';
+  if($('sal').checked){ $('skb').value=String((+$('skb').value+1)%3); }
+  else if(passed.includes('ORB')){ $('sal').checked=true; $('shp').value=280; $('skb').value='0'; $('sbk').checked=false; $('szone').checked=false; syncShadow(); }
+  $('zact').checked=false; $('sact').checked=true;
+  $('out').innerHTML='<h2>おすすめ</h2><div class="note">次のターンにしました。主人公のHP・MP、ゾルデ・影のHPや状態を今の値に直して「最適な行動を計算」を押してください。</div>';
+  $('hhp').focus(); $('hhp').select();
+});
+$('go').addEventListener('click',()=>{ $('go').disabled=true; $('go').textContent='計算中…'; setTimeout(()=>{ try{ analyze(); } finally{ $('go').disabled=false; $('go').textContent='最適な行動を計算'; } },20); });
+</script>
+</body>
+</html>
